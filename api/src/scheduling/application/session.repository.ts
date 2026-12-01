@@ -19,6 +19,14 @@ export interface SessionRepository {
     check: (context: BookingContext) => void,
   ): Promise<Session>;
 
+  findById(sessionId: string): Promise<Session | null>;
+
+  /**
+   * Cancels the session only if it is still BOOKED, and returns it. Returns
+   * null if it isn't, e.g. because a parallel cancel got there first.
+   */
+  cancelIfBooked(sessionId: string): Promise<Session | null>;
+
   /** BOOKED sessions that start after `now`, ordered by start time. */
   listUpcoming(studentId: string, now: Date): Promise<Session[]>;
 

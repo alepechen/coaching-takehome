@@ -1,6 +1,7 @@
 import { DynamicModule, Module, ModuleMetadata, Type } from '@nestjs/common';
 import { AVAILABILITY_REPOSITORY } from './application/availability.repository';
 import { BookSession } from './application/book-session';
+import { CancelSession } from './application/cancel-session';
 import { ListMyAvailability } from './application/list-my-availability';
 import { ListMySessions } from './application/list-my-sessions';
 import { ListOpenSlots } from './application/list-open-slots';
@@ -40,6 +41,7 @@ export class SchedulingModule {
         ListMyAvailability,
         ListOpenSlots,
         BookSession,
+        CancelSession,
         ListMySessions,
         {
           provide: AVAILABILITY_REPOSITORY,

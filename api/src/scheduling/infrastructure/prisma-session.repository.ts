@@ -90,6 +90,20 @@ export class PrismaSessionRepository implements SessionRepository {
     }
   }
 
+  findById(sessionId: string): Promise<Session | null> {
+    return this.prisma.session.findUnique({ where: { id: sessionId } });
+  }
+
+  async cancelIfBooked(sessionId: string): Promise<Session | null> {
+    // Raw SQL so that the audit timestamp comes from the database's now().
+    const updated = await this.prisma.$executeRaw`
+      UPDATE session SET status = 'CANCELLED', cancelled_at = now()
+      WHERE id = ${sessionId}::uuid AND status = 'BOOKED'
+    `;
+    // A cancelled session never changes again, so reading it back is safe.
+    return updated === 0 ? null : this.findById(sessionId);
+  }
+
   listUpcoming(studentId: string, now: Date): Promise<Session[]> {
     return this.prisma.session.findMany({
       where: upcoming(studentId, now),

@@ -32,6 +32,14 @@ export class BookingLimitReached extends DomainError {
   readonly code = 'BOOKING_LIMIT_REACHED';
 }
 
+export class SessionNotActive extends DomainError {
+  readonly code = 'SESSION_NOT_ACTIVE';
+}
+
+export class CancellationTooLate extends DomainError {
+  readonly code = 'CANCELLATION_TOO_LATE';
+}
+
 export class Busy extends DomainError {
   readonly code = 'BUSY';
 }

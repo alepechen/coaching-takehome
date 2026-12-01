@@ -1,5 +1,11 @@
 import type { TimeRange } from './block';
-import { BookingLimitReached, SlotAlreadyBooked, SlotInPast } from './errors';
+import {
+  BookingLimitReached,
+  CancellationTooLate,
+  SessionNotActive,
+  SlotAlreadyBooked,
+  SlotInPast,
+} from './errors';
 import type { Session } from './session';
 
 export const MAX_UPCOMING_SESSIONS = 3;
@@ -36,6 +42,20 @@ export function canCancel(
   const deadline =
     session.startsAt.getTime() - CANCELLATION_NOTICE_HOURS * HOUR_MS;
   return session.status === 'BOOKED' && now.getTime() <= deadline;
+}
+
+export function assertCanCancel(
+  session: Pick<Session, 'status' | 'startsAt'>,
+  now: Date,
+): void {
+  if (session.status !== 'BOOKED') {
+    throw new SessionNotActive('This session is not active');
+  }
+  if (!canCancel(session, now)) {
+    throw new CancellationTooLate(
+      `Sessions can be cancelled up to ${CANCELLATION_NOTICE_HOURS} hours before they start`,
+    );
+  }
 }
 
 /** `SessionRepository` counts upcoming sessions with this same rule. */
