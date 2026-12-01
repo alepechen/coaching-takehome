@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage, RequireRole } from '../features/identity';
+import { BookPage, MySessionsPage } from '../features/scheduling';
 import { Landing } from './landing';
 import { Layout } from './Layout';
 import { PagePlaceholder } from './PagePlaceholder';
@@ -18,14 +19,8 @@ export function AppRoutes() {
           </RequireRole>
         }
       >
-        <Route
-          path="book"
-          element={<PagePlaceholder title="Book a session" />}
-        />
-        <Route
-          path="sessions"
-          element={<PagePlaceholder title="My sessions" />}
-        />
+        <Route path="book" element={<BookPage />} />
+        <Route path="sessions" element={<MySessionsPage />} />
         <Route path="inbox" element={<PagePlaceholder title="Inbox" />} />
       </Route>
 

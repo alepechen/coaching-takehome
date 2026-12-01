@@ -9,7 +9,13 @@ export function Layout() {
     <>
       <header>
         <span>{user?.displayName}</span>{' '}
-        {user?.role === 'STUDENT' && <Link to="/student/inbox">Inbox</Link>}{' '}
+        {user?.role === 'STUDENT' && (
+          <nav>
+            <Link to="/student/book">Book</Link>{' '}
+            <Link to="/student/sessions">My sessions</Link>{' '}
+            <Link to="/student/inbox">Inbox</Link>
+          </nav>
+        )}{' '}
         <button type="button" onClick={logout}>
           Sign out
         </button>
