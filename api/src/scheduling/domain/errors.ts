@@ -15,3 +15,23 @@ export class AvailabilityOverlaps extends DomainError {
 export class InvalidRange extends DomainError {
   readonly code = 'INVALID_RANGE';
 }
+
+export class NotFound extends DomainError {
+  readonly code = 'NOT_FOUND';
+}
+
+export class BookingNotAllowed extends DomainError {
+  readonly code = 'BOOKING_NOT_ALLOWED';
+}
+
+export class SlotAlreadyBooked extends DomainError {
+  readonly code = 'SLOT_ALREADY_BOOKED';
+}
+
+export class BookingLimitReached extends DomainError {
+  readonly code = 'BOOKING_LIMIT_REACHED';
+}
+
+export class Busy extends DomainError {
+  readonly code = 'BUSY';
+}

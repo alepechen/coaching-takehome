@@ -28,3 +28,4 @@ npm test        # unit and integration tests (needs the Postgres container)
 ## Frontend assumptions
 
 - After a page refresh, the stored sign-in is trusted without asking the API. An expired token signs the user out on the first request that returns 401.
+- A booking waits at most 4 seconds for each of its two locks, then gets a 503 `BUSY`. This uses Postgres's `lock_timeout`, because Prisma's transaction timeout (10 s) can't interrupt a statement that is already waiting for a lock.
