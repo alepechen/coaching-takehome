@@ -2,7 +2,7 @@
   "name": "coaching-booking",
   "private": true,
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "setup": "npm install && npm --prefix api install && npm --prefix web install && npm --prefix api run env:init && docker compose up -d --wait && npm --prefix api run db:setup",
