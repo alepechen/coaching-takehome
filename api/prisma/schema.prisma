@@ -30,3 +30,44 @@ model User {
 
   @@map("user")
 }
+
+// ─── scheduling ──────────────────────────────────────────────────────────────
+
+// Also guarded by CHECK and EXCLUDE constraints that Prisma can't express. They
+// are written by hand in a migration: never let a later migration drop them.
+model AvailabilityBlock {
+  id        String   @id @default(uuid()) @db.Uuid
+  coachId   String   @map("coach_id") @db.Uuid // identity's user, no foreign key
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime @map("ends_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  sessions Session[]
+
+  @@map("availability_block")
+}
+
+enum SessionStatus {
+  BOOKED
+  CANCELLED
+
+  @@map("session_status")
+}
+
+model Session {
+  id          String        @id @default(uuid()) @db.Uuid
+  blockId     String        @map("block_id") @db.Uuid
+  coachId     String        @map("coach_id") @db.Uuid
+  studentId   String        @map("student_id") @db.Uuid // identity's user, no foreign key
+  startsAt    DateTime      @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime      @map("ends_at") @db.Timestamptz(3)
+  status      SessionStatus @default(BOOKED)
+  bookedAt    DateTime      @default(now()) @map("booked_at") @db.Timestamptz(3)
+  cancelledAt DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+
+  block AvailabilityBlock @relation(fields: [blockId], references: [id])
+
+  @@index([blockId])
+  @@index([studentId, startsAt])
+  @@map("session")
+}
