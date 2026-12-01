@@ -19,7 +19,7 @@ export function LoginPage() {
   }
 
   return (
-    <main>
+    <main className="login">
       <h1>Sign in</h1>
       <form onSubmit={handleSubmit}>
         <p>

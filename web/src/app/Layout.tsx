@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router';
+import { NavLink, Outlet } from 'react-router';
 import { useCurrentUser, useLogout } from '../features/identity';
 
 export function Layout() {
@@ -7,16 +7,16 @@ export function Layout() {
 
   return (
     <>
-      <header>
-        <span>{user?.displayName}</span>{' '}
+      <header className="app-header">
+        <span className="user">{user?.displayName}</span>
         {user?.role === 'STUDENT' && (
           <nav>
-            <Link to="/student/book">Book</Link>{' '}
-            <Link to="/student/sessions">My sessions</Link>{' '}
-            <Link to="/student/inbox">Inbox</Link>
+            <NavLink to="/student/book">Book</NavLink>
+            <NavLink to="/student/sessions">My sessions</NavLink>
+            <NavLink to="/student/inbox">Inbox</NavLink>
           </nav>
-        )}{' '}
-        <button type="button" onClick={logout}>
+        )}
+        <button type="button" className="sign-out" onClick={logout}>
           Sign out
         </button>
       </header>

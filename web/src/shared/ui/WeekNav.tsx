@@ -14,7 +14,7 @@ export function WeekNav({
 }) {
   return (
     <>
-      <p>
+      <p className="week-nav">
         <button type="button" onClick={() => onChange(offset - 1)}>
           Previous week
         </button>{' '}

@@ -37,7 +37,7 @@ export function PublishForm({ timeZone }: { timeZone: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="form-row" onSubmit={handleSubmit}>
       <label>
         Date{' '}
         <input

@@ -22,26 +22,28 @@ export function EnrollmentAdminPage() {
     );
 
     return (
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Program</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {students.data.map((student) => (
-            <StudentRow
-              key={student.id}
-              student={student}
-              enrollment={byStudentId.get(student.id)}
-            />
-          ))}
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Program</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {students.data.map((student) => (
+              <StudentRow
+                key={student.id}
+                student={student}
+                enrollment={byStudentId.get(student.id)}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
   }
 
