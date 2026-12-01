@@ -43,3 +43,4 @@ npm test        # unit and integration tests (needs the Postgres container)
 - Suspending an already suspended student, or reactivating an active one, returns the enrollment unchanged, including its `updatedAt`. `GET /enrollment/students` is ordered by student id.
 - `programName` must be a non-empty string of at most 200 characters.
 - Integration tests enroll their students directly in the database, so booking goes through the real enrollment check.
+- The program name field must be filled in before the form submits. The backend does the actual validation.

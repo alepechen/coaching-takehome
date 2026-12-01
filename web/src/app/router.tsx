@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router';
+import { EnrollmentAdminPage } from '../features/enrollment';
 import { LoginPage, RequireRole } from '../features/identity';
 import { InboxPage } from '../features/notifications';
 import {
@@ -8,7 +9,6 @@ import {
 } from '../features/scheduling';
 import { Landing } from './landing';
 import { Layout } from './Layout';
-import { PagePlaceholder } from './PagePlaceholder';
 
 export function AppRoutes() {
   return (
@@ -48,10 +48,7 @@ export function AppRoutes() {
           </RequireRole>
         }
       >
-        <Route
-          path="students"
-          element={<PagePlaceholder title="Student enrollment" />}
-        />
+        <Route path="students" element={<EnrollmentAdminPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
