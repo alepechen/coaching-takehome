@@ -20,3 +20,25 @@ export async function resetDb(): Promise<void> {
 export async function disconnectDb(): Promise<void> {
   await prisma.$disconnect();
 }
+
+/** Gives a student an ACTIVE enrollment, so that booking lets them through. */
+export async function enrollStudent(studentId: string): Promise<void> {
+  await prisma.enrollment.create({
+    data: { studentId, programName: 'Test program', status: 'ACTIVE' },
+  });
+}
+
+/** Creates a student account, as provisioning outside the app would. */
+export async function createStudentAccount(): Promise<string> {
+  const { id } = await prisma.user.create({
+    data: {
+      email: `student-${Date.now()}-${Math.random()}@test.test`,
+      passwordHash: 'not-used-in-tests',
+      role: 'STUDENT',
+      displayName: 'Test Student',
+      timeZone: 'UTC',
+    },
+    select: { id: true },
+  });
+  return id;
+}

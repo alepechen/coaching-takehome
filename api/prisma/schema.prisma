@@ -92,3 +92,21 @@ model Notification {
   @@index([recipientId, createdAt])
   @@map("notification")
 }
+
+// ─── enrollment ──────────────────────────────────────────────────────────────
+
+enum EnrollmentStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@map("enrollment_status")
+}
+
+model Enrollment {
+  studentId   String           @id @map("student_id") @db.Uuid // identity's user, no foreign key
+  programName String           @map("program_name")
+  status      EnrollmentStatus @default(ACTIVE)
+  updatedAt   DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("enrollment")
+}

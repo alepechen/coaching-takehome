@@ -8,7 +8,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { bearer, createTestApp } from '../helpers/app';
-import { disconnectDb, resetDb } from '../helpers/db';
+import { disconnectDb, enrollStudent, resetDb } from '../helpers/db';
 
 const NOW = new Date('2027-01-01T00:00:00Z');
 
@@ -30,7 +30,9 @@ describe('notifications', () => {
 
   it('Booking creates a SESSION_BOOKED notification for the student', async () => {
     const coachId = randomUUID();
-    const student = await bearer(app, randomUUID(), 'STUDENT');
+    const studentId = randomUUID();
+    await enrollStudent(studentId);
+    const student = await bearer(app, studentId, 'STUDENT');
     const published = await request(app.getHttpServer())
       .post('/coaches/me/availability')
       .set('Authorization', await bearer(app, coachId, 'COACH'))

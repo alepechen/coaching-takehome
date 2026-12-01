@@ -8,7 +8,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { bearer, createTestApp, warmUpPool } from '../helpers/app';
-import { disconnectDb, resetDb } from '../helpers/db';
+import { disconnectDb, enrollStudent, resetDb } from '../helpers/db';
 
 const NOW = new Date('2027-01-01T00:00:00Z');
 
@@ -29,7 +29,12 @@ describe('booking', () => {
     await disconnectDb();
   });
 
-  const newStudent = () => bearer(app, randomUUID(), 'STUDENT');
+  /** An enrolled student's `Authorization` header. */
+  async function newStudent(): Promise<string> {
+    const studentId = randomUUID();
+    await enrollStudent(studentId);
+    return bearer(app, studentId, 'STUDENT');
+  }
 
   /** Publishes `count` consecutive 30-minute blocks and returns their ids. */
   async function publishSlots(count: number): Promise<string[]> {

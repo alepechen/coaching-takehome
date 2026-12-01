@@ -38,3 +38,8 @@ npm test        # unit and integration tests (needs the Postgres container)
 - Notifications are delivered in-process and at-most-once: scheduling calls the `SessionEvents` port after its transaction commits, and a failed inbox write is logged, not retried. The next step is a transactional outbox written inside the booking transaction.
 - The inbox stores a structured payload (session id, coach id, UTC times), not a sentence; the client formats it in the viewer's time zone. The unique `event_id` makes a replayed event a no-op.
 - `NotifyOnSessionEvents` doesn't import scheduling's port interface: notifications may only import `scheduling/contracts`. TypeScript checks that it fits the port where `AppModule` binds it.
+- Enrollment registers existing student accounts only. To answer "does this student account exist?" (404 otherwise), enrollment owns a `StudentDirectory` port, which identity answers with `IdentityStudentDirectory`. `AppModule` binds the two, so neither module imports the other. Identity exports this one adapter besides its guards and decorators.
+- A student with no enrollment can't book, the same as a suspended one.
+- Suspending an already suspended student, or reactivating an active one, returns the enrollment unchanged, including its `updatedAt`. `GET /enrollment/students` is ordered by student id.
+- `programName` must be a non-empty string of at most 200 characters.
+- Integration tests enroll their students directly in the database, so booking goes through the real enrollment check.

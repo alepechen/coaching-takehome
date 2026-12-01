@@ -1,4 +1,5 @@
-import { DynamicModule, Module, ModuleMetadata, Type } from '@nestjs/common';
+import { DynamicModule, Module } from '@nestjs/common';
+import type { AdapterBinding, ModuleImports } from '../shared/adapter-binding';
 import { AvailabilityController } from './http/availability.controller';
 import { SessionsController } from './http/sessions.controller';
 import { SESSION_EVENTS } from './ports/session-events.port';
@@ -10,15 +11,8 @@ import { SessionRepository } from './repositories/session.repository';
 import { AvailabilityService } from './services/availability.service';
 import { SessionService } from './services/session.service';
 
-/**
- * How a port gets its adapter: `useClass` to create it here, or `useExisting`
- * to use one that a module listed in `imports` exports.
- */
-export type AdapterBinding<T> =
-  { useClass: Type<T> } | { useExisting: Type<T> };
-
 export type SchedulingPorts = {
-  imports: NonNullable<ModuleMetadata['imports']>;
+  imports: ModuleImports;
   studentAccess: AdapterBinding<StudentAccess>;
   sessionEvents: AdapterBinding<SessionEvents>;
 };
