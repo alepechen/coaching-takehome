@@ -6,7 +6,5 @@ import { App } from './App';
 test('renders the app', () => {
   renderWithProviders(<App />);
 
-  expect(
-    screen.getByRole('heading', { name: 'Coaching session booking' }),
-  ).toBeDefined();
+  expect(screen.getByRole('heading', { name: 'Sign in' })).toBeDefined();
 });

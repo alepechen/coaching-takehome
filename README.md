@@ -24,3 +24,7 @@ npm test        # unit and integration tests (needs the Postgres container)
 - Timestamps sent to the API must look like `YYYY-MM-DDTHH:mm`, with optional seconds and up to three decimals, followed by `Z` or `±HH:mm`. In a query string, a `+` must be encoded as `%2B`.
 - Listing availability or open slots over `[from, to)` returns the blocks that *start* in that range.
 - The `session` table was created along with `availability_block`, because the `booked` flag and the open-slots list depend on it.
+
+## Frontend assumptions
+
+- After a page refresh, the stored sign-in is trusted without asking the API. An expired token signs the user out on the first request that returns 401.
