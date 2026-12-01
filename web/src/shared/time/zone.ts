@@ -2,8 +2,8 @@ import { DateTime } from 'luxon';
 
 const FORMATS = {
   day: 'ccc LLL d', // Mon Dec 7
-  time: 'H:mm', // 9:00
-  dayTime: 'ccc LLL d, H:mm', // Mon Dec 7, 9:00
+  time: 'HH:mm', // 09:00 (24-hour, so 03:00 is never mistaken for 3 pm)
+  dayTime: 'ccc LLL d, HH:mm', // Mon Dec 7, 09:00
 } as const;
 
 export type TimeStyle = keyof typeof FORMATS;
@@ -16,6 +16,17 @@ export function formatInZone(
   return DateTime.fromISO(iso, { zone: tz })
     .setLocale('en-US') // not the browser's language
     .toFormat(FORMATS[style]);
+}
+
+/** Rough time left until `startsAtIso`, e.g. "12 h" or "45 min". */
+export function timeUntil(startsAtIso: string, nowIso: string): string {
+  const minutes = Math.floor(
+    DateTime.fromISO(startsAtIso).diff(DateTime.fromISO(nowIso), 'minutes')
+      .minutes,
+  );
+  if (minutes < 1) return 'less than a minute';
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h`;
 }
 
 export function addMinutes(iso: string, minutes: number): string {

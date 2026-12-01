@@ -1,7 +1,8 @@
 import type { SessionView } from '@contracts';
 import { useState } from 'react';
 import { GENERIC_ERROR_MESSAGE } from '../../../shared/http/api-error';
-import { formatInZone } from '../../../shared/time/zone';
+import { nowUtc } from '../../../shared/time/now';
+import { formatInZone, timeUntil } from '../../../shared/time/zone';
 import { useCoaches, useCurrentUser } from '../../identity';
 import { schedulingErrorMessage } from '../errors';
 import { useCancelSession, useMySessions } from '../hooks';
@@ -63,7 +64,11 @@ export function MySessionsPage() {
                   Cancel
                 </button>
                 {!session.cancellable && (
-                  <small> Less than 24 hours before the session.</small>
+                  <small>
+                    {' '}
+                    Starts in {timeUntil(session.startsAt, nowUtc())}. Too late
+                    to cancel (less than 24 hours before the session).
+                  </small>
                 )}
               </>
             )}
