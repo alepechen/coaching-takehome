@@ -1,0 +1,12 @@
+{
+  "name": "coaching-booking",
+  "private": true,
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "setup": "npm --prefix api install && npm --prefix api run env:init && docker compose up -d --wait && npm --prefix api run db:setup",
+    "dev": "npm --prefix api run start:dev",
+    "test": "npm --prefix api test"
+  }
+}
