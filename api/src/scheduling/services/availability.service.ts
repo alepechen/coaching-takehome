@@ -7,17 +7,13 @@ import {
   validateBlock,
 } from '../domain/availability.rules';
 import type { Block, TimeRange } from '../domain/block';
-import { AVAILABILITY_REPOSITORY } from '../repositories/availability.repository';
-import type {
-  AvailabilityRepository,
-  BlockWithBooking,
-} from '../repositories/availability.repository';
+import { AvailabilityRepository } from '../repositories/availability.repository';
+import type { BlockWithBooking } from '../repositories/availability.repository';
 import { MAX_RANGE_DAYS } from './max-range-days';
 
 @Injectable()
 export class AvailabilityService {
   constructor(
-    @Inject(AVAILABILITY_REPOSITORY)
     private readonly availability: AvailabilityRepository,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}

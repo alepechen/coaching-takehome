@@ -6,8 +6,7 @@ import { AuthController } from './http/auth.controller';
 import { DirectoryController } from './http/directory.controller';
 import { JwtAuthGuard } from './http/jwt-auth.guard';
 import { RolesGuard } from './http/roles.guard';
-import { PrismaUserRepository } from './repositories/prisma-user.repository';
-import { USER_REPOSITORY } from './repositories/user.repository';
+import { UserRepository } from './repositories/user.repository';
 import { AuthService } from './services/auth.service';
 import { UserService } from './services/user.service';
 
@@ -25,7 +24,7 @@ import { UserService } from './services/user.service';
   providers: [
     AuthService,
     UserService,
-    { provide: USER_REPOSITORY, useClass: PrismaUserRepository },
+    UserRepository,
     // Global guards run in this order: authenticate, then check the role.
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

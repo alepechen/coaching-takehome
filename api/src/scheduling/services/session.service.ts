@@ -17,8 +17,7 @@ import { SESSION_EVENTS } from '../ports/session-events.port';
 import type { SessionEvents } from '../ports/session-events.port';
 import { STUDENT_ACCESS } from '../ports/student-access.port';
 import type { StudentAccess } from '../ports/student-access.port';
-import { SESSION_REPOSITORY } from '../repositories/session.repository';
-import type { SessionRepository } from '../repositories/session.repository';
+import { SessionRepository } from '../repositories/session.repository';
 import { publishAfterCommit, toSessionEvent } from './session-event';
 import { withCancellable } from './session-with-cancellable';
 import type { SessionWithCancellable } from './session-with-cancellable';
@@ -28,7 +27,7 @@ export class SessionService {
   private readonly logger = new Logger(SessionService.name);
 
   constructor(
-    @Inject(SESSION_REPOSITORY) private readonly sessions: SessionRepository,
+    private readonly sessions: SessionRepository,
     @Inject(STUDENT_ACCESS) private readonly studentAccess: StudentAccess,
     @Inject(SESSION_EVENTS) private readonly sessionEvents: SessionEvents,
     @Inject(CLOCK) private readonly clock: Clock,

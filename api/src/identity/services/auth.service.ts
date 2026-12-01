@@ -1,17 +1,16 @@
 import type { LoginRequest } from '@contracts';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { compare } from 'bcryptjs';
 import { Unauthenticated } from '../domain/errors';
 import type { User } from '../domain/user';
 import type { TokenClaims } from './token-claims';
-import { USER_REPOSITORY } from '../repositories/user.repository';
-import type { UserRepository } from '../repositories/user.repository';
+import { UserRepository } from '../repositories/user.repository';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @Inject(USER_REPOSITORY) private readonly users: UserRepository,
+    private readonly users: UserRepository,
     private readonly jwt: JwtService,
   ) {}
 

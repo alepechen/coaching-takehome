@@ -1,11 +1,44 @@
 import type { Role } from '@contracts';
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../shared/prisma.service';
 import type { User, UserCredentials } from '../domain/user';
 
-export interface UserRepository {
-  findCredentialsByEmail(email: string): Promise<UserCredentials | null>;
-  findById(id: string): Promise<User | null>;
-  /** Ordered by display name. */
-  listByRole(role: Role): Promise<User[]>;
-}
+/** Everything but the password hash. */
+const USER_FIELDS = {
+  id: true,
+  email: true,
+  role: true,
+  displayName: true,
+  timeZone: true,
+} as const;
 
-export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
+@Injectable()
+export class UserRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
+    const row = await this.prisma.user.findUnique({
+      where: { email },
+      select: { ...USER_FIELDS, passwordHash: true },
+    });
+    if (!row) return null;
+    const { passwordHash, ...user } = row;
+    return { user, passwordHash };
+  }
+
+  findById(id: string): Promise<User | null> {
+    return this.prisma.user.findUnique({
+      where: { id },
+      select: USER_FIELDS,
+    });
+  }
+
+  /** Ordered by display name. */
+  listByRole(role: Role): Promise<User[]> {
+    return this.prisma.user.findMany({
+      where: { role },
+      select: USER_FIELDS,
+      orderBy: { displayName: 'asc' },
+    });
+  }
+}
