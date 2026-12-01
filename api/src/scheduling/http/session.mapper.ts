@@ -1,5 +1,5 @@
 import type { SessionView } from '@contracts';
-import type { SessionWithCancellable } from '../application/session-with-cancellable';
+import type { SessionWithCancellable } from '../services/session-with-cancellable';
 
 export function toSessionView(session: SessionWithCancellable): SessionView {
   return {

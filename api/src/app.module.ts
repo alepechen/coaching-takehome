@@ -1,8 +1,8 @@
 import { Module, ValidationPipe } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { IdentityModule } from './identity/identity.module';
-import { AllStudentsActive } from './scheduling/infrastructure/all-students-active';
-import { NoopSessionEvents } from './scheduling/infrastructure/noop-session-events';
+import { AllStudentsActive } from './scheduling/adapters/all-students-active';
+import { NoopSessionEvents } from './scheduling/adapters/noop-session-events';
 import { SchedulingModule } from './scheduling/scheduling.module';
 import { ApiExceptionFilter } from './shared/api-exception.filter';
 import { HealthController } from './health.controller';

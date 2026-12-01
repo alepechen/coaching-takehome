@@ -2,10 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { pgErrorCode } from '../../shared/pg-error';
 import { PrismaService } from '../../shared/prisma.service';
-import type {
-  BookingContext,
-  SessionRepository,
-} from '../application/session.repository';
+import type { BookingContext, SessionRepository } from './session.repository';
 import { Busy, NotFound } from '../domain/errors';
 import type { Session } from '../domain/session';
 

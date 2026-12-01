@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import type { TokenClaims } from '../application/token-claims';
+import type { TokenClaims } from '../services/token-claims';
 import type { AuthenticatedRequest } from './authenticated-user';
 import { IS_PUBLIC } from './public.decorator';
 

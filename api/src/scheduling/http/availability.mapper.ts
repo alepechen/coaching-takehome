@@ -1,5 +1,5 @@
 import type { AvailabilityBlockView, OpenSlotView } from '@contracts';
-import type { BlockWithBooking } from '../application/availability.repository';
+import type { BlockWithBooking } from '../repositories/availability.repository';
 import type { Block } from '../domain/block';
 
 export function toOpenSlotView(block: Block): OpenSlotView {

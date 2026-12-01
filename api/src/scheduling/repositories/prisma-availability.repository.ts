@@ -4,7 +4,7 @@ import { PrismaService } from '../../shared/prisma.service';
 import type {
   AvailabilityRepository,
   BlockWithBooking,
-} from '../application/availability.repository';
+} from './availability.repository';
 import type { Block, TimeRange } from '../domain/block';
 import { AvailabilityOverlaps } from '../domain/errors';
 

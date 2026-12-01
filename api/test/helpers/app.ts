@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { App } from 'supertest/types';
 import { AppModule } from '../../src/app.module';
-import type { TokenClaims } from '../../src/identity/application/token-claims';
+import type { TokenClaims } from '../../src/identity/services/token-claims';
 import { CLOCK, FixedClock } from '../../src/shared/clock';
 import { PrismaService } from '../../src/shared/prisma.service';
 

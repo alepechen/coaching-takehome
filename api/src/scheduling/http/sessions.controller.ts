@@ -11,9 +11,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser, Roles } from '../../identity';
 import type { AuthenticatedUser } from '../../identity';
-import { BookSession } from '../application/book-session';
-import { CancelSession } from '../application/cancel-session';
-import { ListMySessions } from '../application/list-my-sessions';
+import { SessionService } from '../services/session.service';
 import { BookSessionDto } from './dto/book-session.dto';
 import { ListMySessionsQueryDto } from './dto/list-my-sessions-query.dto';
 import { toSessionView } from './session.mapper';
@@ -21,18 +19,14 @@ import { toSessionView } from './session.mapper';
 @Roles(['STUDENT'])
 @Controller()
 export class SessionsController {
-  constructor(
-    private readonly bookSession: BookSession,
-    private readonly listMySessions: ListMySessions,
-    private readonly cancelSession: CancelSession,
-  ) {}
+  constructor(private readonly sessions: SessionService) {}
 
   @Post('sessions')
   async book(
     @CurrentUser() student: AuthenticatedUser,
     @Body() { blockId }: BookSessionDto,
   ): Promise<SessionView> {
-    return toSessionView(await this.bookSession.execute(student.id, blockId));
+    return toSessionView(await this.sessions.book(student.id, blockId));
   }
 
   @Post('sessions/:id/cancel')
@@ -41,9 +35,7 @@ export class SessionsController {
     @CurrentUser() student: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) sessionId: string,
   ): Promise<SessionView> {
-    return toSessionView(
-      await this.cancelSession.execute(student.id, sessionId),
-    );
+    return toSessionView(await this.sessions.cancel(student.id, sessionId));
   }
 
   @Get('students/me/sessions')
@@ -51,7 +43,7 @@ export class SessionsController {
     @CurrentUser() student: AuthenticatedUser,
     @Query() { scope = 'upcoming' }: ListMySessionsQueryDto,
   ): Promise<SessionView[]> {
-    const sessions = await this.listMySessions.execute(student.id, scope);
+    const sessions = await this.sessions.listMine(student.id, scope);
     return sessions.map(toSessionView);
   }
 }

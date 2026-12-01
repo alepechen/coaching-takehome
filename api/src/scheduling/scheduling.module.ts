@@ -1,20 +1,16 @@
 import { DynamicModule, Module, ModuleMetadata, Type } from '@nestjs/common';
-import { AVAILABILITY_REPOSITORY } from './application/availability.repository';
-import { BookSession } from './application/book-session';
-import { CancelSession } from './application/cancel-session';
-import { ListMyAvailability } from './application/list-my-availability';
-import { ListMySessions } from './application/list-my-sessions';
-import { ListOpenSlots } from './application/list-open-slots';
-import { PublishAvailability } from './application/publish-availability';
-import { SESSION_REPOSITORY } from './application/session.repository';
 import { AvailabilityController } from './http/availability.controller';
 import { SessionsController } from './http/sessions.controller';
-import { PrismaAvailabilityRepository } from './infrastructure/prisma-availability.repository';
-import { PrismaSessionRepository } from './infrastructure/prisma-session.repository';
 import { SESSION_EVENTS } from './ports/session-events.port';
 import type { SessionEvents } from './ports/session-events.port';
 import { STUDENT_ACCESS } from './ports/student-access.port';
 import type { StudentAccess } from './ports/student-access.port';
+import { AVAILABILITY_REPOSITORY } from './repositories/availability.repository';
+import { PrismaAvailabilityRepository } from './repositories/prisma-availability.repository';
+import { PrismaSessionRepository } from './repositories/prisma-session.repository';
+import { SESSION_REPOSITORY } from './repositories/session.repository';
+import { AvailabilityService } from './services/availability.service';
+import { SessionService } from './services/session.service';
 
 /**
  * How a port gets its adapter: `useClass` to create it here, or `useExisting`
@@ -37,12 +33,8 @@ export class SchedulingModule {
       imports: ports.imports,
       controllers: [AvailabilityController, SessionsController],
       providers: [
-        PublishAvailability,
-        ListMyAvailability,
-        ListOpenSlots,
-        BookSession,
-        CancelSession,
-        ListMySessions,
+        AvailabilityService,
+        SessionService,
         {
           provide: AVAILABILITY_REPOSITORY,
           useClass: PrismaAvailabilityRepository,

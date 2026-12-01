@@ -1,7 +1,7 @@
 import type { Role } from '@contracts';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma.service';
-import type { UserRepository } from '../application/user.repository';
+import type { UserRepository } from './user.repository';
 import type { User, UserCredentials } from '../domain/user';
 
 /** Everything but the password hash. */

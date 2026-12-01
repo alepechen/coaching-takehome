@@ -5,17 +5,17 @@ import { compare } from 'bcryptjs';
 import { Unauthenticated } from '../domain/errors';
 import type { User } from '../domain/user';
 import type { TokenClaims } from './token-claims';
-import { USER_REPOSITORY } from './user.repository';
-import type { UserRepository } from './user.repository';
+import { USER_REPOSITORY } from '../repositories/user.repository';
+import type { UserRepository } from '../repositories/user.repository';
 
 @Injectable()
-export class Login {
+export class AuthService {
   constructor(
     @Inject(USER_REPOSITORY) private readonly users: UserRepository,
     private readonly jwt: JwtService,
   ) {}
 
-  async execute({
+  async login({
     email,
     password,
   }: LoginRequest): Promise<{ accessToken: string; user: User }> {
