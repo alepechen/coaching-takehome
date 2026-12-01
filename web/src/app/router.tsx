@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage, RequireRole } from '../features/identity';
+import { InboxPage } from '../features/notifications';
 import {
   BookPage,
   CoachAvailabilityPage,
@@ -25,7 +26,7 @@ export function AppRoutes() {
       >
         <Route path="book" element={<BookPage />} />
         <Route path="sessions" element={<MySessionsPage />} />
-        <Route path="inbox" element={<PagePlaceholder title="Inbox" />} />
+        <Route path="inbox" element={<InboxPage />} />
       </Route>
 
       <Route
