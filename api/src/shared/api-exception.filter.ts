@@ -72,7 +72,9 @@ function codeForHttpStatus(status: number): ErrorCode | undefined {
     case 404:
       return 'NOT_FOUND';
     default:
-      return undefined;
+      // The contract has no code for e.g. 413 (body too large), but any other
+      // client error is still a bad request, not a server failure.
+      return status >= 400 && status < 500 ? 'VALIDATION_FAILED' : undefined;
   }
 }
 

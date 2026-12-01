@@ -17,3 +17,7 @@ npm test        # unit and integration tests (needs the Postgres container)
 - ESLint replaces the oxlint setup that the Nest 12 template generates.
 - `api/` imports types from `../contracts`, so the build output starts at `dist/api/src/main.js`.
 - The root `package.json` only forwards to the sub-projects; there is no workspace tooling.
+- Passwords are hashed with bcrypt (`bcryptjs`, so there is no native build step).
+- Emails are stored in lowercase, and login lowercases what was typed.
+- The access token carries the user's id, role and time zone, so guards need no database lookup. A change to an account takes effect at the next login, and a token stays valid for up to 8 hours.
+- Client errors raised by the framework that have no code in the contract (e.g. a request body that is too large) are reported as 400 `VALIDATION_FAILED`.

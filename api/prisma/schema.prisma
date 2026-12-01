@@ -8,3 +8,25 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ─── identity ────────────────────────────────────────────────────────────────
+
+enum Role {
+  COACH
+  STUDENT
+  ENROLLMENT_ADMIN
+
+  @@map("role")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  displayName  String   @map("display_name")
+  timeZone     String   @map("time_zone") // IANA
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("user")
+}
