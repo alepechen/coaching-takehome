@@ -5,6 +5,7 @@ const MESSAGES: Partial<Record<ErrorCode | 'UNKNOWN', string>> = {
   SLOT_ALREADY_BOOKED:
     'Someone just booked this slot. The list has been refreshed.',
   SLOT_IN_PAST: 'This time has already passed.',
+  AVAILABILITY_OVERLAPS: 'This overlaps a time you have already published.',
   BOOKING_LIMIT_REACHED:
     'You already have the maximum number of upcoming sessions.',
   BOOKING_NOT_ALLOWED:

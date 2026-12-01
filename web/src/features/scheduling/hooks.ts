@@ -1,6 +1,13 @@
 import type { DateRangeQuery, SessionScope } from '@contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { bookSession, cancelSession, getMySessions, getOpenSlots } from './api';
+import {
+  bookSession,
+  cancelSession,
+  getMyAvailability,
+  getMySessions,
+  getOpenSlots,
+  publishAvailability,
+} from './api';
 
 const schedulingKeys = {
   slots: ['scheduling', 'slots'] as const,
@@ -9,6 +16,9 @@ const schedulingKeys = {
   mySessions: ['scheduling', 'my-sessions'] as const,
   mySessionsFor: (scope: SessionScope) =>
     [...schedulingKeys.mySessions, scope] as const,
+  myAvailability: ['scheduling', 'my-availability'] as const,
+  myAvailabilityFor: ({ from, to }: DateRangeQuery) =>
+    [...schedulingKeys.myAvailability, from, to] as const,
 };
 
 export function useOpenSlots(coachId: string, range: DateRangeQuery) {
@@ -58,5 +68,24 @@ export function useCancelSession() {
         queryClient.invalidateQueries({ queryKey: schedulingKeys.slots }),
       ]),
     onError: refreshMySessions,
+  });
+}
+
+export function useMyAvailability(range: DateRangeQuery) {
+  return useQuery({
+    queryKey: schedulingKeys.myAvailabilityFor(range),
+    queryFn: () => getMyAvailability(range),
+  });
+}
+
+export function usePublishAvailability() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: publishAvailability,
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: schedulingKeys.myAvailability,
+      }),
   });
 }

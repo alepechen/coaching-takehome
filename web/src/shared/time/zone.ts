@@ -18,6 +18,10 @@ export function formatInZone(
     .toFormat(FORMATS[style]);
 }
 
+export function addMinutes(iso: string, minutes: number): string {
+  return DateTime.fromISO(iso).plus({ minutes }).toJSDate().toISOString();
+}
+
 /** Days come out in order, and so do the items within each day. */
 export function groupByLocalDay<T extends { startsAt: string }>(
   items: readonly T[],

@@ -32,5 +32,6 @@ npm test        # unit and integration tests (needs the Postgres container)
 - Students also get "Book" and "My sessions" links in the header, next to the inbox link.
 - Cancelling has its own messages for `CANCELLATION_TOO_LATE` and `SESSION_NOT_ACTIVE`; any other cancellation error shows the generic one.
 - While one booking or cancellation is in flight, all the buttons of that kind are disabled.
+- Only the start time is limited to business hours: a 60-minute block can start at 17:30 and end at 18:30. The publish form keeps its values after publishing.
 - A booking waits at most 4 seconds for each of its two locks, then gets a 503 `BUSY`. This uses Postgres's `lock_timeout`, because Prisma's transaction timeout (10 s) can't interrupt a statement that is already waiting for a lock.
 - Each module groups its use cases into a few service classes (`services/`), and keeps each repository interface next to its Prisma implementation (`repositories/`). Business rules stay in pure functions in `domain/`. Tests live in `api/test/unit` and `api/test/integration`.

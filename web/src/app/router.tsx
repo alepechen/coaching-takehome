@@ -1,6 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage, RequireRole } from '../features/identity';
-import { BookPage, MySessionsPage } from '../features/scheduling';
+import {
+  BookPage,
+  CoachAvailabilityPage,
+  MySessionsPage,
+} from '../features/scheduling';
 import { Landing } from './landing';
 import { Layout } from './Layout';
 import { PagePlaceholder } from './PagePlaceholder';
@@ -32,10 +36,7 @@ export function AppRoutes() {
           </RequireRole>
         }
       >
-        <Route
-          path="availability"
-          element={<PagePlaceholder title="My availability" />}
-        />
+        <Route path="availability" element={<CoachAvailabilityPage />} />
       </Route>
 
       <Route
