@@ -4,15 +4,17 @@ Students book 30- or 60-minute sessions with coaches, coaches publish their avai
 
 ## Install, run and test
 
-Requires Node 26 (see `.nvmrc`) and Docker. Ports 3000 and 5432 must be free.
+Requires Node 26 (see `.nvmrc`) and Docker. Ports 3000, 5173 and 5432 must be free.
 
 ```sh
-npm run setup   # install, start Postgres, migrate, seed (re-run it to reset the demo data)
-npm run dev     # API on http://localhost:3000
-npm test        # unit and integration tests (needs the Postgres container)
+npm run setup   # install everything, start Postgres, migrate, seed (re-run it to reset the demo data)
+npm run dev     # API on http://localhost:3000, web app on http://localhost:5173
+npm test        # API tests (need the Postgres container), then web tests if those pass
 ```
 
-The frontend is started and tested from `web/` (`npm run dev`, `npm test`).
+Open the web app and sign in with a demo account. `web/` also works on its own (`npm run dev` and `npm test` inside it); the dev server expects the API on port 3000.
+
+On older Node versions: the web app and its tests also run on Node 20.19.4, but the API's integration tests don't, because Jest needs Node 24.9 or later to load NestJS's ESM packages.
 
 ## Demo accounts
 
@@ -34,7 +36,17 @@ The seed is computed from the moment it runs. Each coach has weekday blocks for 
 - **Noah:** one session about 3 hours away (he can't cancel it) and one several days away (he can). With two upcoming sessions, he can book one more before hitting the limit of 3.
 - **Sofia:** one session several days away. She is suspended, so she can see and cancel it but can't book.
 
-Things to try: Noah cancels the session within 24 hours (refused), books a third session and then a fourth (refused). Sofia tries to book (refused). Inès registers Emma, and Emma books. Maya publishes a block that overlaps one of hers (refused).
+### Demo script
+
+Run `npm run setup` first to get fresh data. If a coach has no times left this week, use "Next week".
+
+1. **Noah** books a slot. It leaves the list, and shows up in "My sessions" and in the inbox.
+2. **Noah** looks at the session about 3 hours away: "Cancel" is disabled, because it starts within 24 hours.
+3. **Sofia** (suspended) tries to book and is refused.
+4. **Inès** registers Emma in a program. **Emma** books.
+5. **Maya** publishes a block that doesn't overlap her others, e.g. on a coming Saturday. **Noah** sees it in his time zone. He and Maya are both in Toronto, so also sign in as **Lucas** to see it in Paris time.
+
+Also worth trying: Noah books a third upcoming session and then a fourth (refused), and Maya publishes a block that overlaps one of hers (refused).
 
 ## Module map
 
@@ -149,26 +161,81 @@ Unit tests are in `api/test/unit`; integration tests are in `api/test/integratio
 - Enforcing module boundaries with `dependency-cruiser` or `eslint-plugin-boundaries`.
 - OpenAPI docs, pagination and rate limiting.
 - Tests deliberately left out: login and role guards, input validation, range caps, past blocks, double cancel, cancellation notifications, a failing inbox write, event replay, reactivation and registration. Most were checked by hand during development.
+- Frontend: error codes for validation and auth failures, with specific messages for them.
+- Frontend tests for booking errors, cancellation, publishing, the inbox and enrollment, and end-to-end browser tests (Playwright).
+- Publishing several blocks at once, or a clickable week grid for coach publishing.
+- Live inbox updates (polling or server-sent events) and an unread badge.
+- An httpOnly cookie session instead of `localStorage`.
+- An accessibility audit and a responsive layout.
 - Deployment, a cloud database, real SMS or email (excluded by the brief).
 
 ## Other technical choices
 
-- **Node 26** (current LTS) and plain npm; the root `package.json` only forwards to `api/`.
+- **Node 26** (current LTS) and plain npm; the root `package.json` only runs commands in `api/` and `web/` (its one dependency, `concurrently`, runs both dev servers); there are no npm workspaces.
 - **NestJS 12**, built as CommonJS so that it can be tested with **Jest 30** (Nest 12 defaults to ESM and Vitest). Jest needs `--experimental-vm-modules` to load Nest's ESM packages. ESLint and Prettier replace the template's oxlint.
 - **Prisma 7.10.1** with the `pg` driver adapter. When this was set up, npm's `latest` tag for the Prisma CLI pointed to an 8.0 release candidate, so the latest stable release is pinned. The exclusion constraint is written by hand in a migration, because Prisma can't express it.
 - **Postgres 17** in Docker, with a second `booking_test` database for integration tests.
-- **class-validator** DTOs with Nest's global `ValidationPipe`; **@nestjs/jwt** for tokens; **Luxon** only in the seed script, to place blocks in each coach's working hours.
+- **class-validator** DTOs with Nest's global `ValidationPipe`; **@nestjs/jwt** for tokens; in `api/`, **Luxon** only in the seed script, to place blocks in each coach's working hours.
 - `api/` imports types from `../contracts`, so the build output starts at `dist/api/src/main.js`.
 
-## Frontend assumptions
+## Frontend
 
-- After a page refresh, the stored sign-in is trusted without asking the API. An expired token signs the user out on the first request that returns 401.
+React 19, TypeScript (`strict`) and Vite, with React Router for routes, TanStack Query for server state, Luxon for time zones, and Vitest with Testing Library for tests. Styling is minimal: no component library and no form library.
+
+### Feature map
+
+The frontend is split like the backend, so the parts expected to move (enrollment and notifications) are separate on both sides.
+
+| Feature (`web/src/features/`) | Owns | Routes | Exposes (`index.ts`) | May import |
+| --- | --- | --- | --- | --- |
+| `identity` | Login, token, current user, coach and student directories | `/login` | `AuthProvider`, `useCurrentUser`, `useLogout`, `LoginPage`, `RequireRole`, `useCoaches`, `useStudents` | `shared` |
+| `scheduling` | Slots, booking, my sessions, cancellation, coach publishing | `/student/book`, `/student/sessions`, `/coach/availability` | `BookPage`, `MySessionsPage`, `CoachAvailabilityPage` | `shared`, `identity` |
+| `notifications` | Student inbox | `/student/inbox` | `InboxPage` | `shared`, `identity` |
+| `enrollment` | Enrollment admin | `/admin/students` | `EnrollmentAdminPage` | `shared`, `identity` |
+
+- `app/` is the composition root (providers, routes, landing page by role, layout). A feature is imported only through its `index.ts`, and `identity` is the only feature other features import. These rules are a convention; no lint rule enforces them.
+- `shared/` holds the HTTP client (`http/`), the time helpers (`time/`) and the week navigation (`ui/`). The HTTP client adds the token and turns every error response into an `ApiError`. On a 401, except at login, it calls the handler that signs the user out and clears the query cache.
+- In each feature, components call `hooks.ts`, which calls `api.ts`. An action invalidates only its own feature's queries. The inbox isn't told about bookings: it refetches when opened and when the window regains focus.
+- In development, Vite proxies `/api` to the API, so the backend needs no CORS setup. `VITE_API_BASE` (see `web/.env.example`) defaults to `/api`.
+
+### Shared contracts
+
+The root `contracts/` folder holds the HTTP request and response types, with no runtime code. `api/` and `web/` both import it with `import type`, through the `@contracts` alias, so the web app has no hand-written copies of these types. A change to a type that breaks either side fails that side's type check (`npm run typecheck` in `api/` or `web/`). In `web/`, the dev server and the tests don't check types. Responses aren't validated at runtime.
+
+### Time zones
+
+- The API speaks UTC. The web app shows every time in the **profile** time zone of the signed-in user, returned at login, not the browser's.
+- All date and time zone logic is in `web/src/shared/time/` as pure functions; components do no time arithmetic. `nowUtc()` is the only place that reads the clock.
+- A week runs from local Monday 00:00 to the next, so it lasts 167 or 169 hours when the clocks change. Slots are grouped by the viewer's local day, which may differ from the UTC day.
+- A coach types a date and time in their own zone, and the app converts them to UTC before publishing.
+
+### Frontend tests
+
+Six tests: the app renders; a wrong password shows an error; a regular week is 168 hours and the week in which DST ends is 169; Paris 9:00 in winter is 08:00 UTC; and a slot is grouped under the viewer's local day.
+
+### Frontend technical choices
+
+- ESLint and Prettier replace the oxlint setup that the Vite template now generates. TypeScript is 6.0, because `typescript-eslint` doesn't support the template's 7.0.
+- React Router 7 and `concurrently` 9, because their newer major versions need Node 22 or later.
+
+### Frontend assumptions
+
+- Times are always shown in the user's profile time zone, not the browser's.
 - Dates and times are shown in English with a 24-hour clock and no year, e.g. "Mon Dec 7, 9:00", whatever the browser's language.
-- Students also get "Book" and "My sessions" links in the header, next to the inbox link.
-- Cancelling has its own messages for `CANCELLATION_TOO_LATE` and `SESSION_NOT_ACTIVE`; any other cancellation error shows the generic one.
+- A week runs Monday 00:00 to Monday 00:00 in the viewer's time zone.
+- Coaches publish only during business hours (08:00 to 18:00 local), so DST-skipped or repeated local times never come up. Only the start time is limited, though: a 60-minute block can start at 17:30 and end at 18:30.
+- Coaches publish one block at a time. The publish form keeps its values after publishing.
+- Booking and cancelling happen on one click, with no confirmation step.
 - While one booking or cancellation is in flight, all the buttons of that kind are disabled.
-- Only the start time is limited to business hours: a 60-minute block can start at 17:30 and end at 18:30. The publish form keeps its values after publishing.
+- A suspended student finds out when they try to book; there is no endpoint that reports booking access.
+- The frontend doesn't re-implement business rules. The cancel button uses the backend's `cancellable` flag from the last fetch, and the backend checks again when the student cancels. The publish form checks no rules (the browser only requires a date); the backend validates every block.
 - The program name field must be filled in before the form submits. The backend does the actual validation.
+- Apart from a wrong password, only domain errors get their own message. Other failures (validation, network, backend down) show a generic one. Cancelling has its own messages for `CANCELLATION_TOO_LATE` and `SESSION_NOT_ACTIVE`.
+- Students also get "Book" and "My sessions" links in the header, next to the inbox link.
+- Only students have an inbox. It refreshes when opened and when the window regains focus; there are no live updates.
+- The token is stored in `localStorage`, so a refresh keeps you signed in. This is exposed to XSS; an httpOnly cookie is the next step.
+- After a page refresh, the stored sign-in is trusted without asking the API. An expired token signs the user out on the first request that returns 401.
+- Desktop only, minimal styling, no pagination.
 
 ## How I used AI
 
