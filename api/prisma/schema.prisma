@@ -71,3 +71,24 @@ model Session {
   @@index([studentId, startsAt])
   @@map("session")
 }
+
+// ─── notifications ───────────────────────────────────────────────────────────
+
+enum NotificationType {
+  SESSION_BOOKED
+  SESSION_CANCELLED
+
+  @@map("notification_type")
+}
+
+model Notification {
+  id          String           @id @default(uuid()) @db.Uuid
+  eventId     String           @unique @map("event_id") @db.Uuid // a replayed event is a no-op
+  recipientId String           @map("recipient_id") @db.Uuid // identity's user, no foreign key
+  type        NotificationType
+  payload     Json // SessionNotificationPayload: times in UTC, not a rendered sentence
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([recipientId, createdAt])
+  @@map("notification")
+}

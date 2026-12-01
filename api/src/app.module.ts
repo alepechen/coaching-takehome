@@ -1,8 +1,9 @@
 import { Module, ValidationPipe } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { IdentityModule } from './identity/identity.module';
+import { NotifyOnSessionEvents } from './notifications/adapters/notify-on-session-events';
+import { NotificationsModule } from './notifications/notifications.module';
 import { AllStudentsActive } from './scheduling/adapters/all-students-active';
-import { NoopSessionEvents } from './scheduling/adapters/noop-session-events';
 import { SchedulingModule } from './scheduling/scheduling.module';
 import { ApiExceptionFilter } from './shared/api-exception.filter';
 import { HealthController } from './health.controller';
@@ -14,9 +15,9 @@ import { SharedModule } from './shared/shared.module';
     SharedModule,
     IdentityModule,
     SchedulingModule.register({
-      imports: [],
+      imports: [NotificationsModule],
       studentAccess: { useClass: AllStudentsActive },
-      sessionEvents: { useClass: NoopSessionEvents },
+      sessionEvents: { useExisting: NotifyOnSessionEvents },
     }),
   ],
   controllers: [HealthController],
