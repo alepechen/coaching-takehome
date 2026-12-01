@@ -7,8 +7,8 @@ import type {
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { bearer, createTestApp, warmUpPool } from './helpers/app';
-import { disconnectDb, resetDb } from './helpers/db';
+import { bearer, createTestApp, warmUpPool } from '../helpers/app';
+import { disconnectDb, resetDb } from '../helpers/db';
 
 const NOW = new Date('2027-01-01T00:00:00Z');
 

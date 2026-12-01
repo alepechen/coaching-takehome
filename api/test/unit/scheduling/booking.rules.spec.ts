@@ -1,5 +1,8 @@
-import { assertWithinBookingLimit, canCancel } from './booking.rules';
-import { BookingLimitReached } from './errors';
+import {
+  assertWithinBookingLimit,
+  canCancel,
+} from '../../../src/scheduling/domain/booking.rules';
+import { BookingLimitReached } from '../../../src/scheduling/domain/errors';
 
 describe('booking rules', () => {
   it('Cancelling exactly 24h before is allowed; at 23h59m it is not', () => {

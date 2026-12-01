@@ -1,6 +1,12 @@
-import { assertNoOverlapWithin, validateBlock } from './availability.rules';
-import type { TimeRange } from './block';
-import { AvailabilityOverlaps, InvalidBlock } from './errors';
+import {
+  assertNoOverlapWithin,
+  validateBlock,
+} from '../../../src/scheduling/domain/availability.rules';
+import type { TimeRange } from '../../../src/scheduling/domain/block';
+import {
+  AvailabilityOverlaps,
+  InvalidBlock,
+} from '../../../src/scheduling/domain/errors';
 
 const NOW = new Date('2027-01-01T00:00:00Z');
 
