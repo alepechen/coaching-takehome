@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 import { expect, test } from 'vitest';
-import { weekRange } from './week';
+import { weekRange } from '../../../src/shared/time/week';
 
 const TORONTO = 'America/Toronto';
 

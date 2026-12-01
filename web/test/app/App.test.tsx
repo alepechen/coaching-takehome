@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { renderWithProviders } from '../../test/render';
-import { App } from './App';
+import { renderWithProviders } from '../helpers/render';
+import { App } from '../../src/app/App';
 
 test('renders the app', () => {
   renderWithProviders(<App />);

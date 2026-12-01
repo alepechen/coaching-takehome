@@ -4,7 +4,7 @@ Students book 30- or 60-minute sessions with coaches, coaches publish their avai
 
 ## Install, run and test
 
-Requires Node 26 (see `.nvmrc`) and Docker. Ports 3000, 5173 and 5432 must be free.
+Requires Node 20.19 or later (see `.nvmrc`) and Docker. Ports 3000, 5173 and 5432 must be free.
 
 ```sh
 npm run setup   # install everything, start Postgres, migrate, seed (re-run it to reset the demo data)
@@ -13,8 +13,6 @@ npm test        # API tests (need the Postgres container), then web tests if tho
 ```
 
 Open the web app and sign in with a demo account. `web/` also works on its own (`npm run dev` and `npm test` inside it); the dev server expects the API on port 3000.
-
-On older Node versions: the web app and its tests also run on Node 20.19.4, but the API's integration tests don't, because Jest needs Node 24.9 or later to load NestJS's ESM packages.
 
 ## Demo accounts
 
@@ -171,8 +169,8 @@ Unit tests are in `api/test/unit`; integration tests are in `api/test/integratio
 
 ## Other technical choices
 
-- **Node 26** (current LTS) and plain npm; the root `package.json` only runs commands in `api/` and `web/` (its one dependency, `concurrently`, runs both dev servers); there are no npm workspaces.
-- **NestJS 12**, built as CommonJS so that it can be tested with **Jest 30** (Nest 12 defaults to ESM and Vitest). Jest needs `--experimental-vm-modules` to load Nest's ESM packages. ESLint and Prettier replace the template's oxlint.
+- **Node 20.19 or later** and plain npm; the root `package.json` only runs commands in `api/` and `web/` (its one dependency, `concurrently`, runs both dev servers); there are no npm workspaces.
+- **NestJS 12**, built as CommonJS (Node 20.19 can `require()` Nest's ESM packages), tested with **Vitest 4**, like the web app. `api/vitest.config.mts` turns on decorator metadata in Vite's Oxc transform, because Nest's dependency injection needs it. Jest was dropped because its own module loader needs Node 24.9 or later to load Nest's ESM packages. ESLint and Prettier replace the template's oxlint.
 - **Prisma 7.10.1** with the `pg` driver adapter. When this was set up, npm's `latest` tag for the Prisma CLI pointed to an 8.0 release candidate, so the latest stable release is pinned. The exclusion constraint is written by hand in a migration, because Prisma can't express it.
 - **Postgres 17** in Docker, with a second `booking_test` database for integration tests.
 - **class-validator** DTOs with Nest's global `ValidationPipe`; **@nestjs/jwt** for tokens; in `api/`, **Luxon** only in the seed script, to place blocks in each coach's working hours.
@@ -236,6 +234,7 @@ Six tests: the app renders; a wrong password shows an error; a regular week is 1
 - The token is stored in `localStorage`, so a refresh keeps you signed in. This is exposed to XSS; an httpOnly cookie is the next step.
 - After a page refresh, the stored sign-in is trusted without asking the API. An expired token signs the user out on the first request that returns 401.
 - Desktop only, minimal styling, no pagination.
+- Frontend tests live in `web/test/`, in folders that mirror `src/`, with shared helpers in `web/test/helpers/`.
 
 ## How I used AI
 

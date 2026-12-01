@@ -1,8 +1,8 @@
 import type { ApiErrorBody } from '@contracts';
 import { fireEvent, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { renderWithProviders } from '../../../test/render';
-import { LoginPage } from './LoginPage';
+import { renderWithProviders } from '../../helpers/render';
+import { LoginPage } from '../../../src/features/identity/LoginPage';
 
 test('a wrong password shows an error message', async () => {
   const body: ApiErrorBody = {

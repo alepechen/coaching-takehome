@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { formatInZone, groupByLocalDay, localToUtc, timeUntil } from './zone';
+import {
+  formatInZone,
+  groupByLocalDay,
+  localToUtc,
+  timeUntil,
+} from '../../../src/shared/time/zone';
 
 test('9:00 in Paris on a winter date is 08:00 UTC', () => {
   expect(localToUtc('2026-12-07', '09:00', 'Europe/Paris')).toBe(
