@@ -83,7 +83,8 @@ function httpMessage(exception: HttpException): string {
   const response = exception.getResponse();
   if (typeof response === 'object' && 'message' in response) {
     const { message } = response;
-    if (Array.isArray(message)) return message.join('; ');
+    // Two decorators with the same message would otherwise repeat it.
+    if (Array.isArray(message)) return [...new Set(message)].join('; ');
   }
   return exception.message;
 }

@@ -21,3 +21,6 @@ npm test        # unit and integration tests (needs the Postgres container)
 - Emails are stored in lowercase, and login lowercases what was typed.
 - The access token carries the user's id, role and time zone, so guards need no database lookup. A change to an account takes effect at the next login, and a token stays valid for up to 8 hours.
 - Client errors raised by the framework that have no code in the contract (e.g. a request body that is too large) are reported as 400 `VALIDATION_FAILED`.
+- Timestamps sent to the API must look like `YYYY-MM-DDTHH:mm`, with optional seconds and up to three decimals, followed by `Z` or `±HH:mm`. In a query string, a `+` must be encoded as `%2B`.
+- Listing availability or open slots over `[from, to)` returns the blocks that *start* in that range.
+- The `session` table was created along with `availability_block`, because the `booked` flag and the open-slots list depend on it.

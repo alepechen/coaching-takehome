@@ -1,10 +1,14 @@
 import { Injectable } from '@nestjs/common';
+import { pgErrorCode } from '../../shared/pg-error';
 import { PrismaService } from '../../shared/prisma.service';
 import type {
   AvailabilityRepository,
   BlockWithBooking,
 } from '../application/availability.repository';
 import type { Block, TimeRange } from '../domain/block';
+import { AvailabilityOverlaps } from '../domain/errors';
+
+const EXCLUSION_VIOLATION = '23P01';
 
 const BLOCK_FIELDS = {
   id: true,
@@ -21,16 +25,27 @@ export class PrismaAvailabilityRepository implements AvailabilityRepository {
     coachId: string,
     blocks: readonly TimeRange[],
   ): Promise<Block[]> {
-    // One INSERT statement, so it is one transaction: all rows or none.
-    const created = await this.prisma.availabilityBlock.createManyAndReturn({
-      data: blocks.map(({ startsAt, endsAt }) => ({
-        coachId,
-        startsAt,
-        endsAt,
-      })),
-      select: BLOCK_FIELDS,
-    });
-    return created.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+    try {
+      // One INSERT statement, so it is one transaction: all rows or none.
+      const created = await this.prisma.availabilityBlock.createManyAndReturn({
+        data: blocks.map(({ startsAt, endsAt }) => ({
+          coachId,
+          startsAt,
+          endsAt,
+        })),
+        select: BLOCK_FIELDS,
+      });
+      return created.sort(
+        (a, b) => a.startsAt.getTime() - b.startsAt.getTime(),
+      );
+    } catch (error) {
+      if (pgErrorCode(error) === EXCLUSION_VIOLATION) {
+        throw new AvailabilityOverlaps(
+          'A block overlaps availability you already published',
+        );
+      }
+      throw error;
+    }
   }
 
   async listByCoach(
