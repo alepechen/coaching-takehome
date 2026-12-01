@@ -17,6 +17,12 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Shared HTTP contracts: types only, always `import type` */
+    "paths": {
+      "@contracts": ["../contracts/index.ts"],
+      "@contracts/*": ["../contracts/*"]
+    },
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
