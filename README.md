@@ -92,6 +92,7 @@ Integration tests send 10 bookings at once against a real Postgres. Each of the 
 | 11 | A suspended student gets 403 when booking but can still list and cancel sessions | integration |
 | 12 | Cancelling a session creates a SESSION_CANCELLED notification for the student | integration |
 | 13 | The same event delivered twice creates one notification | integration |
+| 14 | A slot that has already started can't be booked | unit |
 
 Unit tests are in `api/test/unit`; integration tests are in `api/test/integration` and run against the `booking_test` database, with the clock fixed.
 
