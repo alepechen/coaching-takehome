@@ -7,6 +7,8 @@ import type {
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { NotifyOnSessionEvents } from '../../src/notifications/adapters/notify-on-session-events';
+import type { SessionBooked } from '../../src/scheduling/contracts/session-events';
 import { bearer, createTestApp } from '../helpers/app';
 import { disconnectDb, enrollStudent, resetDb } from '../helpers/db';
 
@@ -28,7 +30,8 @@ describe('notifications', () => {
     await disconnectDb();
   });
 
-  it('Booking creates a SESSION_BOOKED notification for the student', async () => {
+  /** A coach publishes one block and an enrolled student books it. */
+  async function bookOneSession() {
     const coachId = randomUUID();
     const studentId = randomUUID();
     await enrollStudent(studentId);
@@ -48,22 +51,67 @@ describe('notifications', () => {
       .set('Authorization', student)
       .send({ blockId: block.id })
       .expect(201);
+    const sessionId = (booked.body as SessionView).id;
+    const payload = {
+      sessionId,
+      coachId,
+      startsAt: '2027-01-04T09:00:00.000Z',
+      endsAt: '2027-01-04T09:30:00.000Z',
+    };
+    return { student, sessionId, payload };
+  }
 
-    const inbox = await request(app.getHttpServer())
+  const inboxOf = async (authorization: string) => {
+    const response = await request(app.getHttpServer())
       .get('/me/notifications')
+      .set('Authorization', authorization)
+      .expect(200);
+    return response.body as NotificationView[];
+  };
+
+  it('Booking creates a SESSION_BOOKED notification for the student', async () => {
+    const { student, payload } = await bookOneSession();
+
+    expect(await inboxOf(student)).toEqual([
+      expect.objectContaining({ type: 'SESSION_BOOKED', payload }),
+    ]);
+  });
+
+  it('Cancelling a session creates a SESSION_CANCELLED notification for the student', async () => {
+    const { student, sessionId, payload } = await bookOneSession();
+
+    await request(app.getHttpServer())
+      .post(`/sessions/${sessionId}/cancel`)
       .set('Authorization', student)
       .expect(200);
 
-    expect(inbox.body as NotificationView[]).toEqual([
-      expect.objectContaining({
-        type: 'SESSION_BOOKED',
-        payload: {
-          sessionId: (booked.body as SessionView).id,
-          coachId,
-          startsAt: '2027-01-04T09:00:00.000Z',
-          endsAt: '2027-01-04T09:30:00.000Z',
-        },
-      }),
+    // Newest first.
+    expect(await inboxOf(student)).toEqual([
+      expect.objectContaining({ type: 'SESSION_CANCELLED', payload }),
+      expect.objectContaining({ type: 'SESSION_BOOKED', payload }),
     ]);
+  });
+
+  it('The same event delivered twice creates one notification', async () => {
+    // A replay can't be produced over HTTP: every booking has a new event id.
+    const studentId = randomUUID();
+    const event: SessionBooked = {
+      type: 'SESSION_BOOKED',
+      eventId: randomUUID(),
+      occurredAt: NOW.toISOString(),
+      sessionId: randomUUID(),
+      studentId,
+      coachId: randomUUID(),
+      startsAt: '2027-01-04T09:00:00.000Z',
+      endsAt: '2027-01-04T09:30:00.000Z',
+    };
+    const notify = app.get(NotifyOnSessionEvents, { strict: false });
+
+    await notify.sessionBooked(event);
+    await notify.sessionBooked(event);
+
+    expect(await inboxOf(await bearer(app, studentId, 'STUDENT'))).toHaveLength(
+      1,
+    );
   });
 });

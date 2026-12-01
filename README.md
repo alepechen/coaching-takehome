@@ -90,6 +90,8 @@ Integration tests send 10 bookings at once against a real Postgres. Each of the 
 | 9 | Cancelling a session reopens the slot for another student | integration |
 | 10 | Booking creates a SESSION_BOOKED notification for the student | integration |
 | 11 | A suspended student gets 403 when booking but can still list and cancel sessions | integration |
+| 12 | Cancelling a session creates a SESSION_CANCELLED notification for the student | integration |
+| 13 | The same event delivered twice creates one notification | integration |
 
 Unit tests are in `api/test/unit`; integration tests are in `api/test/integration` and run against the `booking_test` database, with the clock fixed.
 
@@ -158,7 +160,7 @@ Unit tests are in `api/test/unit`; integration tests are in `api/test/integratio
 - Editing or deleting availability blocks.
 - Enforcing module boundaries with `dependency-cruiser` or `eslint-plugin-boundaries`.
 - OpenAPI docs, pagination and rate limiting.
-- Tests deliberately left out: login and role guards, input validation, range caps, past blocks, double cancel, cancellation notifications, a failing inbox write, event replay, reactivation and registration. Most were checked by hand during development.
+- Tests deliberately left out: login and role guards, input validation, range caps, past blocks, double cancel, a failing inbox write, reactivation and registration. Most were checked by hand during development.
 - Frontend: error codes for validation and auth failures, with specific messages for them.
 - Frontend tests for booking errors, cancellation, publishing, the inbox and enrollment, and end-to-end browser tests (Playwright).
 - Publishing several blocks at once, or a clickable week grid for coach publishing.
