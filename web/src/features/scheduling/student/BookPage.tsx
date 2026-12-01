@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { GENERIC_ERROR_MESSAGE } from '../../../shared/http/api-error';
 import { nowUtc } from '../../../shared/time/now';
 import { weekRange } from '../../../shared/time/week';
-import { formatInZone } from '../../../shared/time/zone';
+import { WeekNav } from '../../../shared/ui/WeekNav';
 import { useCoaches, useCurrentUser } from '../../identity';
 import { schedulingErrorMessage } from '../errors';
 import { useBookSession } from '../hooks';
@@ -45,21 +45,12 @@ export function BookPage() {
           setCoachId(id);
         }}
       />
-      <p>
-        <button type="button" onClick={() => showWeek(weekOffset - 1)}>
-          Previous week
-        </button>{' '}
-        <button type="button" onClick={() => showWeek(0)}>
-          This week
-        </button>{' '}
-        <button type="button" onClick={() => showWeek(weekOffset + 1)}>
-          Next week
-        </button>
-      </p>
-      <p>
-        Week of {formatInZone(range.from, timeZone, 'day')}. Times are in{' '}
-        {timeZone}.
-      </p>
+      <WeekNav
+        offset={weekOffset}
+        onChange={showWeek}
+        weekStart={range.from}
+        timeZone={timeZone}
+      />
       {booking.error && (
         <p role="alert">{schedulingErrorMessage(booking.error)}</p>
       )}
