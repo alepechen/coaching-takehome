@@ -234,6 +234,7 @@ Six tests: the app renders; a wrong password shows an error; a regular week is 1
 - The token is stored in `localStorage`, so a refresh keeps you signed in. This is exposed to XSS; an httpOnly cookie is the next step.
 - After a page refresh, the stored sign-in is trusted without asking the API. An expired token signs the user out on the first request that returns 401.
 - Desktop only, minimal styling, no pagination.
+- The test setup points `localStorage` at jsdom's storage, because Node 25 and later define an empty `localStorage` of their own that Vitest doesn't replace. The web tests pass on Node 20.19 and Node 26.
 - Frontend tests live in `web/test/`, in folders that mirror `src/`, with shared helpers in `web/test/helpers/`.
 
 ## How I used AI
