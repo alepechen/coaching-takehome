@@ -5,8 +5,11 @@
     "node": ">=26.0.0"
   },
   "scripts": {
-    "setup": "npm --prefix api install && npm --prefix api run env:init && docker compose up -d --wait && npm --prefix api run db:setup",
-    "dev": "npm --prefix api run start:dev",
-    "test": "npm --prefix api test"
+    "setup": "npm install && npm --prefix api install && npm --prefix web install && npm --prefix api run env:init && docker compose up -d --wait && npm --prefix api run db:setup",
+    "dev": "concurrently -n api,web \"npm run start:dev --prefix api\" \"npm run dev --prefix web\"",
+    "test": "npm test --prefix api && npm test --prefix web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
   }
 }
